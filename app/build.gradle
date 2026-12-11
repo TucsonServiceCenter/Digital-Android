@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+// The one web address this app opens. Change it here if the site ever moves,
+// then also update the verification file in TucsonServiceCenter.github.io.
+def siteHost = 'tucsonservicecenter.github.io'
+def launchUrl = 'https://tucsonservicecenter.github.io/Digital/'
+
+// Set by the GitHub build (run number), so every APK can update the last one.
+def buildNumber = (System.getenv('VERSION_CODE') ?: '1') as int
+
+android {
+    namespace 'com.tucsonservicecenter.inspections'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.tucsonservicecenter.inspections'
+        minSdk 21
+        targetSdk 35
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+
+        resValue 'string', 'hostName', siteHost
+        resValue 'string', 'launchUrl', launchUrl
+        resValue 'string', 'assetStatements',
+            '[{ "relation": ["delegate_permission/common.handle_all_urls"], ' +
+            '"target": {"namespace": "web", "site": "https://' + siteHost + '"}}]'
+        manifestPlaceholders = [hostName: siteHost]
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('release.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS')
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
